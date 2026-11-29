@@ -23,6 +23,22 @@ def make_label(df):
     df["y"] = (df["next_ret"] > 0).astype(int)
     return df
 
+def stock_features(df):
+    tables = []
+    for ticker in df["ticker"].unique():
+        stock = df[df["ticker"] == ticker].copy()
+        stock["five_day"] = stock["today_ret"].rolling(5).mean()
+        stock["twenty_day"] = stock["today_ret"].rolling(20).mean()
+        stock["ten_day_sd"] = stock["today_ret"].rolling(10).std()
+        stock["twen_day_sd"] = stock["today_ret"].rolling(20).std()
+        stock["vol"] = stock["Volume"].shift(1)
+        stock["vol_change"] = np.log(stock["Volume"]/ stock["vol"])
+        tables.append(stock)
+    combined = pd.concat(tables)
+    combined["rank"] = combined.groupby("Date")["today_ret"].rank(pct=True)
+    return combined
+    
+
 tickers = load_tickers("configs/dow30.txt")
 prices = load_prices(tickers, "data/raw/prices")
 print(prices.head())
@@ -32,3 +48,7 @@ label = make_label(prices)
 print(label.head())
 print(label.shape)
 print(label["y"].mean())
+
+features = stock_features(label)
+print(features.head(25))
+print(features.shape)
