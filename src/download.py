@@ -41,8 +41,8 @@ def download_fred(series_ids, api_key, start, end, folder):
             df = df[["date", "value"]]
             df.to_csv(file_path, index = False)
 
-
-tickers = load_tickers("configs/dow30.txt")
-download_prices(tickers, "2015-01-01", "2026-11-01", "data/raw/prices")
-api_key = load_api_key(".env")
-download_fred(series_ids=["DFF", "T10Y2Y", "VIXCLS"], api_key=api_key, start="2015-01-01", end="2026-11-01", folder="data/raw/fred")
+if __name__ == "__main__":
+    tickers = load_tickers("configs/dow30.txt")
+    api_key = load_api_key(".env")
+    download_prices(tickers, "2015-01-01", "2026-11-01", "data/raw/prices")
+    download_fred(series_ids=["DFF", "T10Y2Y", "VIXCLS"], api_key=api_key, start="2015-01-01", end="2026-11-01", folder="data/raw/fred")

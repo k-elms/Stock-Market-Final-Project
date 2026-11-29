@@ -62,29 +62,17 @@ def macro(features, fred):
     merged = pd.merge(features, fred, left_on = "Date", right_on = "date", how = "left")
     merged = merged.drop(columns = ["date"])
     return merged
+
+def build():
+    tickers = load_tickers("configs/dow30.txt")
+    prices = load_prices(tickers, "data/raw/prices")
+    label = make_label(prices)
+    features = stock_features(label)
+    loaded = load_fred(["DFF", "T10Y2Y", "VIXCLS"], "data/raw/fred")
+    test_macro = macro(features, loaded)
+    final = test_macro.dropna()
+    return final
     
-
-tickers = load_tickers("configs/dow30.txt")
-prices = load_prices(tickers, "data/raw/prices")
-print(prices.head())
-print(prices.shape)
-
-label = make_label(prices)
-print(label.head())
-print(label.shape)
-print(label["y"].mean())
-
-features = stock_features(label)
-print(features.head(25))
-print(features.shape)
-
-loaded = load_fred(["DFF", "T10Y2Y", "VIXCLS"], "data/raw/fred")
-print(loaded.head(10))
-print(loaded.tail(10))
-
-test_macro = macro(features, loaded)
-print(test_macro.shape)
-print(test_macro.columns)
-
-final = test_macro.dropna()
-print(final.shape)
+if __name__ == "__main__":
+    final = build()
+    print(final.shape)
