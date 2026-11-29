@@ -37,6 +37,19 @@ def stock_features(df):
     combined = pd.concat(tables)
     combined["rank"] = combined.groupby("Date")["today_ret"].rank(pct=True)
     return combined
+def load_fred(series_ids, folder):
+    load = []
+    for series in series_ids:
+        file_path = f"{folder}/{series}.csv"
+        df = pd.read_csv(file_path)
+        df["value"] = pd.to_numeric(df["value"], errors="coerce")
+        df["date"] = pd.to_datetime(df["date"])
+        df = df.rename(columns = {"value": series})
+        df = df.set_index("date")
+        load.append(df)
+    combine = pd.concat(load, axis = 1)
+    combine = combine.ffill()
+    return combine
     
 
 tickers = load_tickers("configs/dow30.txt")
@@ -52,3 +65,7 @@ print(label["y"].mean())
 features = stock_features(label)
 print(features.head(25))
 print(features.shape)
+
+loaded = load_fred(["DFF", "T10Y2Y", "VIXCLS"], "data/raw/fred")
+print(loaded.head(10))
+print(loaded.tail(10))
