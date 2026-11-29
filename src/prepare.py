@@ -37,6 +37,7 @@ def stock_features(df):
     combined = pd.concat(tables)
     combined["rank"] = combined.groupby("Date")["today_ret"].rank(pct=True)
     return combined
+
 def load_fred(series_ids, folder):
     load = []
     for series in series_ids:
@@ -50,6 +51,17 @@ def load_fred(series_ids, folder):
     combine = pd.concat(load, axis = 1)
     combine = combine.ffill()
     return combine
+
+def macro(features, fred):
+    for series in fred.columns:
+        for lag in range(1, 6):
+            new_col = f"{series}_lag{lag}"
+            fred[new_col] = fred[series].shift(lag)
+    fred = fred.drop(columns = ["DFF", "T10Y2Y", "VIXCLS"])
+    fred = fred.reset_index()
+    merged = pd.merge(features, fred, left_on = "Date", right_on = "date", how = "left")
+    merged = merged.drop(columns = ["date"])
+    return merged
     
 
 tickers = load_tickers("configs/dow30.txt")
@@ -69,3 +81,10 @@ print(features.shape)
 loaded = load_fred(["DFF", "T10Y2Y", "VIXCLS"], "data/raw/fred")
 print(loaded.head(10))
 print(loaded.tail(10))
+
+test_macro = macro(features, loaded)
+print(test_macro.shape)
+print(test_macro.columns)
+
+final = test_macro.dropna()
+print(final.shape)
