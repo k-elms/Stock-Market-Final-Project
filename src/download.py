@@ -37,9 +37,9 @@ def download_fred(series_ids, api_key, start, end, folder):
             pd.read_csv(file_path)
         except FileNotFoundError:
             result = requests.get(url, params = {"series_id": series, "api_key": api_key, "file_type": "json", "observation_start": start, "observation_end": end}, timeout=30)
-            print(result.status_code)
-            pd.DataFrame(df = result.json()["observations"])
+            df = pd.DataFrame(result.json()["observations"])
             df = df[["date", "value"]]
+            df.to_csv(file_path, index = False)
 
 
 tickers = load_tickers("configs/dow30.txt")
