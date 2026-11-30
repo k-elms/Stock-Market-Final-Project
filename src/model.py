@@ -37,6 +37,7 @@ def walk_forward(final):
         if year == 2025:
             fpr_log, tpr_log, roc_thresh_log = roc_curve(y_test, y_score_log)
             fpr_rf, tpr_rf, roc_thresh_rf = roc_curve(y_test, y_score_rf)
+
             plt.plot(fpr_log, tpr_log, label = "Logistic Regression")
             plt.plot(fpr_rf, tpr_rf, label = "Random Forest")
             plt.plot([0, 1], [0, 1], linestyle="--", label="Random guess")
@@ -45,6 +46,15 @@ def walk_forward(final):
             plt.title("ROC Curve: 2025 Testing")
             plt.legend()
             plt.savefig("reports/roc_2025.png")
+            plt.close()
+
+            importance = pd.Series(rf.feature_importances_, index = FEATURES)
+            top_importance = importance.sort_values(ascending = False).head(10)
+            plt.figure(figsize = (8,4))
+            top_importance.sort_values().plot(kind = "barh")
+            plt.xlabel("Importance")
+            plt.title("Top 10 Feature Importances for Random Forest, 2025")
+            plt.savefig("reports/feature_importance_2025.png")
             plt.close()
 
         model_dict = {"year": year, "model": "logistic", "accuracy": accuracy_score(y_test, y_predict_log), 
