@@ -76,6 +76,7 @@ def build():
 if __name__ == "__main__":
     final = build()
     print(final.shape)
+    final.to_csv("data/cleaned/final.csv", index = False)
     #print("Close <= 0:", (final["Close"] <= 0).sum()) # sanity checks for me
     #print("Volume <= 0:", (final["Volume"] <= 0).sum()) # another sanity check
     #print("inf in vol_change:", np.isinf(final["vol_change"]).sum()) # sanity check pt 3
