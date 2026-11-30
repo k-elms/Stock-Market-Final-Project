@@ -7,6 +7,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 import matplotlib.pyplot as plt
+from download import load_tickers, load_api_key, download_prices, download_fred
 
 FEATURES = ["today_ret", "five_day", "twenty_day", "ten_day_sd", "twen_day_sd",
             "vol_change", "rank", "DFF_lag1", "DFF_lag2", "DFF_lag3", "DFF_lag4",
@@ -82,5 +83,9 @@ if __name__ == "__main__":
     ablation.to_csv("reports/ablation_no_macro_fold.csv", index = False)
     overall_avgs = ablation.groupby("model")[["accuracy", "precision", "recall", "roc_auc"]].mean()
     overall_avgs.to_csv("reports/overall_avgs_metrics.csv")
-
+    
+    tickers = load_tickers("configs/dow30.txt")
+    api_key = load_api_key(".env")
+    download_prices(tickers, "2015-01-01", "2026-11-01", "data/raw/prices")
+    download_fred(series_ids=["DFF", "T10Y2Y", "VIXCLS"], api_key=api_key, start="2015-01-01", end="2026-11-01", folder="data/raw/fred")
     
