@@ -23,14 +23,30 @@ def walk_forward(final):
         y_train = train["y"]
         x_test = test[FEATURES]
         y_test = test["y"]
+
         logreg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
         logreg.fit(x_train, y_train)
         y_predict_log = logreg.predict(x_test)
         y_score_log = logreg.predict_proba(x_test)[:, 1]
+
         rf = RandomForestClassifier(n_estimators = 100, max_depth = 6, random_state = 42)
         rf.fit(x_train, y_train)
         y_predict_rf = rf.predict(x_test)
         y_score_rf = rf.predict_proba(x_test)[:, 1]
+
+        if year == 2025:
+            fpr_log, tpr_log, roc_thresh_log = roc_curve(y_test, y_score_log)
+            fpr_rf, tpr_rf, roc_thresh_rf = roc_curve(y_test, y_score_rf)
+            plt.plot(fpr_log, tpr_log, label = "Logistic Regression")
+            plt.plot(fpr_rf, tpr_rf, label = "Random Forest")
+            plt.plot([0, 1], [0, 1], linestyle="--", label="Random guess")
+            plt.xlabel("False Positive Rate")
+            plt.ylabel("True Positive Rate")
+            plt.title("ROC Curve: 2025 Testing")
+            plt.legend()
+            plt.savefig("reports/roc_2025.png")
+            plt.close()
+
         model_dict = {"year": year, "model": "logistic", "accuracy": accuracy_score(y_test, y_predict_log), 
                       "precision": precision_score(y_test, y_predict_log), "recall": recall_score(y_test, y_predict_log), 
                       "roc_auc": roc_auc_score(y_test, y_score_log)}
@@ -46,3 +62,7 @@ if __name__ == "__main__":
     walk_forward(final)
     res = walk_forward(final)
     print(res)
+    res.to_csv("reports/metrics_by_fold.csv", index = False)
+    overall = res.groupby("model")[["accuracy", "precision", "recall", "roc_auc"]].mean()
+    print(overall)
+    overall.to_csv("reports/overall_metrics.csv")
