@@ -13,15 +13,17 @@ FEATURES = ["today_ret", "five_day", "twenty_day", "ten_day_sd", "twen_day_sd",
             "DFF_lag5", "T10Y2Y_lag1", "T10Y2Y_lag2", "T10Y2Y_lag3", "T10Y2Y_lag4",
             "T10Y2Y_lag5", "VIXCLS_lag1", "VIXCLS_lag2", "VIXCLS_lag3", "VIXCLS_lag4",
             "VIXCLS_lag5"]
+NO_MACRO = ["today_ret", "five_day", "twenty_day", "ten_day_sd", "twen_day_sd",
+            "vol_change", "rank"]
 
-def walk_forward(final):
+def walk_forward(final, features):
     results = []
     for year in range(2019, 2027):
         train = final[final["Date"] < f"{year}-01-01"]
         test = final[(final["Date"] >= f"{year}-01-01") & (final["Date"] < f"{year + 1}-01-01")]
-        x_train = train[FEATURES]
+        x_train = train[features]
         y_train = train["y"]
-        x_test = test[FEATURES]
+        x_test = test[features]
         y_test = test["y"]
 
         logreg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
@@ -34,7 +36,7 @@ def walk_forward(final):
         y_predict_rf = rf.predict(x_test)
         y_score_rf = rf.predict_proba(x_test)[:, 1]
 
-        if year == 2025:
+        if year == 2025 and features == FEATURES:
             fpr_log, tpr_log, roc_thresh_log = roc_curve(y_test, y_score_log)
             fpr_rf, tpr_rf, roc_thresh_rf = roc_curve(y_test, y_score_rf)
 
@@ -48,7 +50,7 @@ def walk_forward(final):
             plt.savefig("reports/roc_2025.png")
             plt.close()
 
-            importance = pd.Series(rf.feature_importances_, index = FEATURES)
+            importance = pd.Series(rf.feature_importances_, index = features)
             top_importance = importance.sort_values(ascending = False).head(10)
             plt.figure(figsize = (8,4))
             top_importance.sort_values().plot(kind = "barh")
@@ -69,10 +71,16 @@ def walk_forward(final):
 
 if __name__ == "__main__":
     final = build()
-    walk_forward(final)
-    res = walk_forward(final)
+    res = walk_forward(final, FEATURES)
     print(res)
     res.to_csv("reports/metrics_by_fold.csv", index = False)
     overall = res.groupby("model")[["accuracy", "precision", "recall", "roc_auc"]].mean()
-    print(overall)
     overall.to_csv("reports/overall_metrics.csv")
+
+    ablation = walk_forward(final, NO_MACRO)
+    print(ablation)
+    ablation.to_csv("reports/ablation_no_macro_fold.csv", index = False)
+    overall_avgs = ablation.groupby("model")[["accuracy", "precision", "recall", "roc_auc"]].mean()
+    overall_avgs.to_csv("reports/overall_avgs_metrics.csv")
+
+    
